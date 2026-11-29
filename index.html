@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Weekly Meal Planner</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #0f766e;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 700; }
+    .brand p { font-size: 0.82rem; opacity: 0.9; }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .card p.sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    input, select, textarea {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .grow { flex: 1; min-width: 140px; }
+
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #111827; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .chip.green {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .chip button {
+      background: none;
+      color: inherit;
+      padding: 0 2px;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .member-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+
+    .member-meta { font-size: 0.82rem; color: var(--muted); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.86rem;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .meal-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meal-title {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .meal-ing {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .meal-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .meal-tag.match {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .cell-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .grocery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .grocery-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #f8fafc;
+    }
+
+    .grocery-item.checked {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal h3 { margin-bottom: 6px; }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media print {
+      header, .tabs, .no-print, .cell-actions { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .panel { display: block !important; }
+      #panel-setup, #panel-recipes, #panel-saved, #panel-sync { display: none !important; }
+      #panel-planner { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Family Weekly Meal Planner</h1>
+      <p>Practical weekly meals, kid-friendly portions & grocery list</p>
+    </div>
+    <div class="user-bar">
+      <span class="badge" id="userBadge">Guest (Local Mode)</span>
+      <span class="badge" id="portionBadge">Portions: 1.6x</span>
+      <button class="btn-accent btn-sm" onclick="openAuthModal()">Account / Login</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-tab="planner" onclick="switchTab('planner')">1. Weekly Plan & Grocery</button>
+    <button class="tab-btn" data-tab="setup" onclick="switchTab('setup')">2. Family & Available Foods</button>
+    <button class="tab-btn" data-tab="recipes" onclick="switchTab('recipes')">3. Meal Ideas & Custom Dishes</button>
+    <button class="tab-btn" data-tab="saved" onclick="switchTab('saved')">4. Saved Plans & Backup</button>
+    <button class="tab-btn" data-tab="sync" onclick="switchTab('sync')">5. Cloud Sync (Optional)</button>
+  </div>
+
+  <!-- PANEL 1: WEEKLY PLANNER -->
+  <div id="panel-planner" class="panel active">
+    <div class="card no-print">
+      <div class="form-row" style="align-items: center; justify-content: space-between;">
+        <div>
+          <h2 id="planHeading">This Week's Meal Plan</h2>
+          <p class="sub" style="margin-bottom:0;" id="planSubtext">Tailored for your household and available ingredients.</p>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <input type="text" id="planNameInput" placeholder="Plan title (e.g. Week 1 - School Days)" style="min-width: 220px;" />
+          <button class="btn-primary" onclick="generateWeeklyPlan()">Generate Feasible Plan</button>
+          <button class="btn-secondary" onclick="saveCurrentPlan()">Save Plan</button>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+        <button class="btn-outline btn-sm" onclick="downloadStandaloneHTML()">Download Offline Webpage (.html)</button>
+        <button class="btn-outline btn-sm" onclick="downloadPlanCSV()">Download Spreadsheet (.csv)</button>
+        <button class="btn-outline btn-sm" onclick="window.print()">Print / Save PDF</button>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; margin-left:auto;">
+          <input type="checkbox" id="includeMerienda" checked onchange="renderPlanTable()" />
+          Include Afternoon Snack / Merienda
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table id="mealTable">
+          <thead>
+            <tr>
+              <th style="width: 110px;">Day</th>
+              <th>Breakfast</th>
+              <th>Lunch</th>
+              <th class="merienda-col">Snack / Merienda</th>
+              <th>Dinner</th>
+            </tr>
+          </thead>
+          <tbody id="mealTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2>Weekly Grocery & Market Checklist</h2>
+          <p class="sub" style="margin-bottom:0;">Automatically compiled from your weekly meals. Items you already have on hand are marked.</p>
+        </div>
+        <button class="btn-outline btn-sm no-print" onclick="addManualGrocery()">+ Add Extra Item</button>
+      </div>
+      <div class="grocery-grid" id="groceryList"></div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: FAMILY & PANTRY -->
+  <div id="panel-setup" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Household Members (Adults & Children)</h2>
+        <p class="sub">Add everyone eating at home. Child age adjusts portion sizes and prioritizes kid-friendly meals.</p>
+
+        <div class="form-row">
+          <input type="text" id="memberName" class="grow" placeholder="Name (e.g. Dad, Daughter)" />
+          <select id="memberRole" onchange="toggleAgeSelect()">
+            <option value="adult">Adult</option>
+            <option value="child" selected>Child</option>
+          </select>
+          <select id="memberAgeGroup">
+            <option value="toddler">Age 1–3 (Toddler - 0.4x)</option>
+            <option value="kid" selected>Age 4–8 (Kid - 0.6x)</option>
+            <option value="preteen">Age 9–12 (Pre-teen - 0.8x)</option>
+            <option value="teen">Age 13–17 (Teen - 1.0x)</option>
+          </select>
+          <button class="btn-primary" onclick="addMember()">Add</button>
+        </div>
+
+        <div id="memberList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Available Foods / Budget Ingredients</h2>
+        <p class="sub">List ingredients you already have in the kitchen or can easily buy this week. The planner prioritizes meals using these items.</p>
+
+        <div class="form-row">
+          <input type="text" id="pantryInput" class="grow" placeholder="e.g. eggs, chicken, rice, potatoes, tuna, hotdog..." onkeydown="if(event.key==='Enter') addPantryItem()" />
+          <button class="btn-secondary" onclick="addPantryItem()">Add Food</button>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <span style="font-size:0.78rem; color:var(--muted);">Quick add staples:</span>
+          <div class="chip-list" id="quickStaples"></div>
+        </div>
+
+        <h3 style="font-size:0.9rem; margin-top:14px;">Your Current Kitchen / Shopping List:</h3>
+        <div class="chip-list" id="pantryChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: CUSTOM RECIPES -->
+  <div id="panel-recipes" class="panel">
+    <div class="card">
+      <h2>Add a Meal You Can Cook or Buy</h2>
+      <p class="sub">Add dishes your daughter likes or quick meals you can prepare on busy days.</p>
+
+      <div class="form-row">
+        <input type="text" id="newMealName" class="grow" placeholder="Meal name (e.g. Chicken Sopas, Scrambled Egg & Rice)" />
+        <select id="newMealType">
+          <option value="breakfast">Breakfast</option>
+          <option value="lunch">Lunch</option>
+          <option value="dinner">Dinner</option>
+          <option value="snack">Snack / Merienda</option>
+        </select>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem;">
+          <input type="checkbox" id="newMealKidFriendly" checked />
+          Kid-friendly
+        </label>
+      </div>
+      <div class="form-row">
+        <input type="text" id="newMealIngredients" class="grow" placeholder="Main ingredients separated by commas (e.g. chicken, macaroni, milk, carrots)" />
+        <button class="btn-primary" onclick="addCustomMeal()">Save Dish to Library</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Meal Library (<span id="mealCount">0</span> dishes)</h2>
+      <p class="sub">Built-in practical meals plus your custom dishes.</p>
+      <div class="form-row">
+        <select id="filterMealType" onchange="renderMealLibrary()">
+          <option value="all">All Meal Types</option>
+          <option value="breakfast">Breakfast</option>
+          <option value="lunch">Lunch</option>
+          <option value="dinner">Dinner</option>
+          <option value="snack">Snack / Merienda</option>
+        </select>
+        <input type="text" id="searchMealInput" class="grow" placeholder="Search dish or ingredient..." oninput="renderMealLibrary()" />
+      </div>
+      <div id="mealLibraryList" class="grid-2" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- PANEL 4: SAVED PLANS & BACKUP -->
+  <div id="panel-saved" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Saved Weekly Plans</h2>
+        <p class="sub">Load, view, or delete plans saved under your user account.</p>
+        <div id="savedPlansList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Device Backup & Transfer</h2>
+        <p class="sub">Download all your profile settings, custom meals, and saved weekly plans as a file so you can move them between your phone and PC.</p>
+        <div class="form-row">
+          <button class="btn-primary" onclick="exportAllData()">Download Full Backup (.json)</button>
+          <label class="btn-outline" style="cursor:pointer; display:inline-flex; align-items:center;">
+            Import Backup (.json)
+            <input type="file" accept=".json" style="display:none;" onchange="importAllData(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 5: OPTIONAL FIREBASE CLOUD SYNC -->
+  <div id="panel-sync" class="panel">
+    <div class="card">
+      <h2>Optional Free Cloud Database (Firebase Firestore)</h2>
+      <p class="sub">
+        GitHub Pages is static, so by default your username, password, and weekly plans save securely in your browser's local storage.
+        If you want automatic cross-device sync (Phone ↔ PC) using a free Firebase project, paste your Firebase Web App config JSON below.
+      </p>
+      <textarea id="firebaseConfigInput" rows="7" style="width:100%; font-family:monospace; font-size:0.82rem;" placeholder='{
+  "apiKey": "YOUR_API_KEY",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app-id"
+}'></textarea>
+      <div class="form-row" style="margin-top:10px;">
+        <button class="btn-primary" onclick="saveFirebaseConfig()">Save & Connect Cloud Sync</button>
+        <button class="btn-outline" onclick="clearFirebaseConfig()">Disconnect / Use Local Only</button>
+      </div>
+      <p id="syncStatus" style="font-size:0.84rem; color:var(--secondary); margin-top:8px; font-weight:600;"></p>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <h3 id="authTitle">User Login / Register</h3>
+    <p>Create an account or log in to keep your family profile, ingredients, and weekly meal plans saved.</p>
+
+    <div class="form-row">
+      <input type="text" id="authUsername" class="grow" placeholder="Username" />
+    </div>
+    <div class="form-row">
+      <input type="password" id="authPassword" class="grow" placeholder="Password" />
+    </div>
+
+    <div class="form-row" style="justify-content: flex-end; margin-top: 14px;">
+      <button class="btn-outline" onclick="closeAuthModal()">Close</button>
+      <button class="btn-secondary" onclick="handleAuth('register')">Create Account</button>
+      <button class="btn-primary" onclick="handleAuth('login')">Log In</button>
+    </div>
+    <div id="logoutSection" style="display:none; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); justify-content:space-between; align-items:center;">
+      <span style="font-size:0.84rem;">Logged in as <strong id="loggedUserLabel"></strong></span>
+      <button class="btn-danger btn-sm" onclick="logoutUser()">Log Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- SWAP MEAL MODAL -->
+<div class="modal-backdrop" id="swapModal">
+  <div class="modal">
+    <h3>Change Meal</h3>
+    <p id="swapModalSub">Select a replacement meal or type your own.</p>
+    <div class="form-row">
+      <select id="swapSelect" class="grow"></select>
+    </div>
+    <div class="form-row">
+      <input type="text" id="swapCustomInput" class="grow" placeholder="Or type custom meal for this slot..." />
+    </div>
+    <div class="form-row" style="justify-content: flex-end; margin-top: 12px;">
+      <button class="btn-outline" onclick="closeSwapModal()">Cancel</button>
+      <button class="btn-primary" onclick="applySwapMeal()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+  const QUICK_STAPLES = [
+    "eggs", "rice", "chicken", "hotdog", "corned beef", "tuna", "sardines",
+    "potatoes", "carrots", "malunggay", "cabbage", "garlic", "onion",
+    "bread", "oats", "banana", "milk", "noodles", "pork", "tilapia", "tofu"
+  ];
+
+  const DEFAULT_MEALS = [
+    // Breakfast
+    { id: "b1", name: "Scrambled Eggs, Pandesal & Milk", type: "breakfast", kidFriendly: true, ingredients: ["eggs", "bread", "milk"] },
+    { id: "b2", name: "Chicken Arroz Caldo with Boiled Egg", type: "breakfast", kidFriendly: true, ingredients: ["chicken", "rice", "eggs", "garlic", "onion"] },
+    { id: "b3", name: "Corned Beef with Potatoes & Garlic Rice", type: "breakfast", kidFriendly: true, ingredients: ["corned beef", "potatoes", "rice", "garlic", "onion"] },
+    { id: "b4", name: "Oatmeal with Sliced Banana & Milk", type: "breakfast", kidFriendly: true, ingredients: ["oats", "banana", "milk"] },
+    { id: "b5", name: "Hotdog, Sunny Side Up Egg & Fried Rice", type: "breakfast", kidFriendly: true, ingredients: ["hotdog", "eggs", "rice", "garlic"] },
+    { id: "b6", name: "Tuna Omelette (Tortang Tuna) & Rice", type: "breakfast", kidFriendly: true, ingredients: ["tuna", "eggs", "onion", "rice"] },
+    { id: "b7", name: "Pancakes with Banana Slices", type: "breakfast", kidFriendly: true, ingredients: ["flour", "eggs", "milk", "banana"] },
+    { id: "b8", name: "Sardines with Egg & Garlic Rice", type: "breakfast", kidFriendly: false, ingredients: ["sardines", "eggs", "rice", "garlic", "onion"] },
+
+    // Lunch
+    { id: "l1", name: "Chicken Tinola with Malunggay & Sayote", type: "lunch", kidFriendly: true, ingredients: ["chicken", "malunggay", "garlic", "onion", "rice"] },
+    { id: "l2", name: "Chicken Adobo with Boiled Eggs", type: "lunch", kidFriendly: true, ingredients: ["chicken", "eggs", "garlic", "soy sauce", "rice"] },
+    { id: "l3", name: "Pork Giniling with Potatoes & Carrots", type: "lunch", kidFriendly: true, ingredients: ["pork", "potatoes", "carrots", "garlic", "onion", "rice"] },
+    { id: "l4", name: "Fried Tilapia with Steamed Veggies & Rice", type: "lunch", kidFriendly: true, ingredients: ["tilapia", "cabbage", "rice"] },
+    { id: "l5", name: "Creamy Chicken Sopas", type: "lunch", kidFriendly: true, ingredients: ["chicken", "macaroni", "carrots", "cabbage", "milk"] },
+    { id: "l6", name: "Ginisang Munggo with Malunggay & Fried Fish", type: "lunch", kidFriendly: true, ingredients: ["munggo", "malunggay", "garlic", "onion", "rice"] },
+    { id: "l7", name: "Tofu & Vegetable Stir-Fry with Rice", type: "lunch", kidFriendly: true, ingredients: ["tofu", "carrots", "cabbage", "garlic", "soy sauce", "rice"] },
+    { id: "l8", name: "Burger Steak with Mushroom Gravy & Rice", type: "lunch", kidFriendly: true, ingredients: ["pork", "onion", "flour", "rice"] },
+
+    // Dinner
+    { id: "d1", name: "Pork Sinigang with Vegetables", type: "dinner", kidFriendly: true, ingredients: ["pork", "onion", "cabbage", "rice"] },
+    { id: "d2", name: "Chicken Afritada with Potatoes & Carrots", type: "dinner", kidFriendly: true, ingredients: ["chicken", "potatoes", "carrots", "garlic", "onion", "rice"] },
+    { id: "d3", name: "Misua Soup with Meatballs & Malunggay", type: "dinner", kidFriendly: true, ingredients: ["pork", "noodles", "malunggay", "garlic", "onion", "rice"] },
+    { id: "d4", name: "Sweet & Sour Tilapia Fillet", type: "dinner", kidFriendly: true, ingredients: ["tilapia", "carrots", "onion", "rice"] },
+    { id: "d5", name: "Ginisang Repolyo with Sardines & Egg", type: "dinner", kidFriendly: true, ingredients: ["cabbage", "sardines", "eggs", "garlic", "onion", "rice"] },
+    { id: "d6", name: "Chicken Menudo", type: "dinner", kidFriendly: true, ingredients: ["chicken", "potatoes", "carrots", "hotdog", "garlic", "rice"] },
+    { id: "d7", name: "Egg Fried Rice with Mixed Veggies & Hotdog", type: "dinner", kidFriendly: true, ingredients: ["rice", "eggs", "carrots", "hotdog", "garlic"] },
+
+    // Snacks / Merienda
+    { id: "s1", name: "Boiled Saba Banana / Fresh Banana", type: "snack", kidFriendly: true, ingredients: ["banana"] },
+    { id: "s2", name: "Cheese & Egg Sandwich", type: "snack", kidFriendly: true, ingredients: ["bread", "eggs"] },
+    { id: "s3", name: "Pancit Canton with Boiled Egg", type: "snack", kidFriendly: true, ingredients: ["noodles", "eggs", "cabbage"] },
+    { id: "s4", name: "Banana Cue / Turon", type: "snack", kidFriendly: true, ingredients: ["banana"] },
+    { id: "s5", name: "Tuna SkyFlakes / Cracker Sandwich", type: "snack", kidFriendly: true, ingredients: ["tuna", "bread"] },
+    { id: "s6", name: "Lugaw with Tokwa (Tofu)", type: "snack", kidFriendly: true, ingredients: ["rice", "tofu", "garlic"] }
+  ];
+
+  const AGE_MULTIPLIERS = {
+    adult: { label: "Adult", mult: 1.0 },
+    toddler: { label: "Child (Age 1–3)", mult: 0.4 },
+    kid: { label: "Child (Age 4–8)", mult: 0.6 },
+    preteen: { label: "Child (Age 9–12)", mult: 0.8 },
+    teen: { label: "Child (Age 13–17)", mult: 1.0 }
+  };
+
+  let state = {
+    currentUser: null,
+    members: [
+      { id: "m1", name: "Dad", role: "adult", ageGroup: "adult" },
+      { id: "m2", name: "Daughter", role: "child", ageGroup: "kid" }
+    ],
+    pantry: ["eggs", "rice", "chicken", "potatoes", "carrots", "malunggay", "banana", "bread", "milk"],
+    customMeals: [],
+    currentPlan: null,
+    checkedGroceries: {},
+    manualGroceries: [],
+    savedPlans: []
+  };
+
+  let swapTarget = { dayIdx: null, slot: null };
+
+  // --- INITIALIZATION ---
+  function init() {
+    loadUserSession();
+    renderQuickStaples();
+    renderMembers();
+    renderPantry();
+    renderMealLibrary();
+    if (!state.currentPlan) {
+      generateWeeklyPlan(true);
+    } else {
+      renderPlanTable();
+      renderGroceryList();
+    }
+    renderSavedPlans();
+    loadFirebaseConfigUI();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tabName);
+    });
+    document.querySelectorAll(".panel").forEach(p => {
+      p.classList.toggle("active", p.id === "panel-" + tabName);
+    });
+  }
+
+  // --- SIMPLE HASH FOR LOCAL PASSWORD ---
+  async function hashPassword(pw) {
+    const enc = new TextEncoder().encode(pw);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  // --- STORAGE & AUTH ---
+  function getStorageKey() {
+    return state.currentUser ? `mealplanner_user_${state.currentUser}` : "mealplanner_guest_data";
+  }
+
+  function persistState() {
+    localStorage.setItem(getStorageKey(), JSON.stringify(state));
+    if (window.firestoreSyncSave && state.currentUser) {
+      window.firestoreSyncSave(state.currentUser, state);
+    }
+  }
+
+  function loadUserSession() {
+    const activeUser = localStorage.getItem("mealplanner_active_user");
+    if (activeUser) {
+      state.currentUser = activeUser;
+    }
+    const raw = localStorage.getItem(getStorageKey());
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed, currentUser: activeUser || null };
+      } catch (e) {}
+    }
+    updateHeaderBadges();
+  }
+
+  function updateHeaderBadges() {
+    const badge = document.getElementById("userBadge");
+    const logoutSec = document.getElementById("logoutSection");
+    if (state.currentUser) {
+      badge.textContent = `User: ${state.currentUser}`;
+      logoutSec.style.display = "flex";
+      document.getElementById("loggedUserLabel").textContent = state.currentUser;
+    } else {
+      badge.textContent = "Guest (Local Mode)";
+      logoutSec.style.display = "none";
+    }
+
+    const totalPortions = state.members.reduce((sum, m) => {
+      const key = m.role === "adult" ? "adult" : m.ageGroup;
+      return sum + (AGE_MULTIPLIERS[key]?.mult || 1);
+    }, 0);
+
+    document.getElementById("portionBadge").textContent =
+      `Family: ${state.members.length} (${totalPortions.toFixed(1)}x portions)`;
+  }
+
+  function openAuthModal() {
+    document.getElementById("authModal").classList.add("open");
+  }
+
+  function closeAuthModal() {
+    document.getElementById("authModal").classList.remove("open");
+  }
+
+  async function handleAuth(mode) {
+    const username = document.getElementById("authUsername").value.trim().toLowerCase();
+    const password = document.getElementById("authPassword").value;
+    if (!username || !password) {
+      showToast("Please enter both username and password.");
+      return;
+    }
+
+    const usersDB = JSON.parse(localStorage.getItem("mealplanner_users_db") || "{}");
+    const pwHash = await hashPassword(password);
+
+    if (mode === "register") {
+      if (usersDB[username]) {
+        showToast("Username already exists. Try logging in.");
+        return;
+      }
+      usersDB[username] = { pwHash, createdAt: new Date().toISOString() };
+      localStorage.setItem("mealplanner_users_db", JSON.stringify(usersDB));
+      state.currentUser = username;
+      localStorage.setItem("mealplanner_active_user", username);
+      persistState();
+      updateHeaderBadges();
+      closeAuthModal();
+      showToast(`Account created! Welcome, ${username}.`);
+    } else {
+      if (!usersDB[username] || usersDB[username].pwHash !== pwHash) {
+        showToast("Invalid username or password.");
+        return;
+      }
+      state.currentUser = username;
+      localStorage.setItem("mealplanner_active_user", username);
+
+      if (window.firestoreSyncLoad) {
+        const cloudData = await window.firestoreSyncLoad(username);
+        if (cloudData) {
+          state = { ...state, ...cloudData, currentUser: username };
+          localStorage.setItem(getStorageKey(), JSON.stringify(state));
+        } else {
+          loadUserSession();
+        }
+      } else {
+        loadUserSession();
+      }
+
+      renderMembers();
+      renderPantry();
+      renderMealLibrary();
+      renderPlanTable();
+      renderGroceryList();
+      renderSavedPlans();
+      updateHeaderBadges();
+      closeAuthModal();
+      showToast(`Logged in as ${username}.`);
+    }
+  }
+
+  function logoutUser() {
+    localStorage.removeItem("mealplanner_active_user");
+    state.currentUser = null;
+    loadUserSession();
+    renderMembers();
+    renderPantry();
+    renderMealLibrary();
+    renderPlanTable();
+    renderGroceryList();
+    renderSavedPlans();
+    closeAuthModal();
+    showToast("Logged out to Guest mode.");
+  }
+
+  // --- HOUSEHOLD MEMBERS ---
+  function toggleAgeSelect() {
+    const role = document.getElementById("memberRole").value;
+    document.getElementById("memberAgeGroup").style.display = role === "child" ? "inline-block" : "none";
+  }
+
+  function addMember() {
+    const nameInput = document.getElementById("memberName");
+    const role = document.getElementById("memberRole").value;
+    const ageGroup = role === "adult" ? "adult" : document.getElementById("memberAgeGroup").value;
+    const name = nameInput.value.trim() || (role === "adult" ? "Adult" : "Child");
+
+    state.members.push({
+      id: "m_" + Date.now(),
+      name,
+      role,
+      ageGroup
+    });
+    nameInput.value = "";
+    persistState();
+    renderMembers();
+    updateHeaderBadges();
+    showToast(`Added ${name}.`);
+  }
+
+  function removeMember(id) {
+    if (state.members.length <= 1) {
+      showToast("Keep at least 1 household member.");
+      return;
+    }
+    state.members = state.members.filter(m => m.id !== id);
+    persistState();
+    renderMembers();
+    updateHeaderBadges();
+  }
+
+  function renderMembers() {
+    const list = document.getElementById("memberList");
+    list.innerHTML = state.members.map(m => {
+      const info = AGE_MULTIPLIERS[m.role === "adult" ? "adult" : m.ageGroup];
+      return `
+        <div class="member-item">
+          <div>
+            <strong>${escapeHTML(m.name)}</strong>
+            <div class="member-meta">${info.label} • Portion factor: ${info.mult}x</div>
+          </div>
+          <button class="btn-danger btn-sm" onclick="removeMember('${m.id}')">Remove</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // --- PANTRY / AVAILABLE FOODS ---
+  function renderQuickStaples() {
+    const el = document.getElementById("quickStaples");
+    el.innerHTML = QUICK_STAPLES.map(item =>
+      `<button class="btn-outline btn-sm" onclick="quickAddPantry('${item}')">+ ${item}</button>`
+    ).join("");
+  }
+
+  function quickAddPantry(item) {
+    const clean = item.toLowerCase().trim();
+    if (!state.pantry.includes(clean)) {
+      state.pantry.push(clean);
+      persistState();
+      renderPantry();
+      renderGroceryList();
+    }
+  }
+
+  function addPantryItem() {
+    const input = document.getElementById("pantryInput");
+    const items = input.value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+    items.forEach(item => {
+      if (!state.pantry.includes(item)) state.pantry.push(item);
+    });
+    input.value = "";
+    persistState();
+    renderPantry();
+    renderGroceryList();
+  }
+
+  function removePantryItem(item) {
+    state.pantry = state.pantry.filter(i => i !== item);
+    persistState();
+    renderPantry();
+    renderGroceryList();
+  }
+
+  function renderPantry() {
+    const el = document.getElementById("pantryChips");
+    if (!state.pantry.length) {
+      el.innerHTML = `<span style="font-size:0.84rem; color:var(--muted);">No ingredients added yet.</span>`;
+      return;
+    }
+    el.innerHTML = state.pantry.map(item => `
+      <span class="chip green">
+        ${escapeHTML(item)}
+        <button onclick="removePantryItem('${escapeAttr(item)}')">×</button>
+      </span>
+    `).join("");
+  }
+
+  // --- MEAL LIBRARY ---
+  function getAllMeals() {
+    return [...DEFAULT_MEALS, ...state.customMeals];
+  }
+
+  function addCustomMeal() {
+    const name = document.getElementById("newMealName").value.trim();
+    const type = document.getElementById("newMealType").value;
+    const kidFriendly = document.getElementById("newMealKidFriendly").checked;
+    const ingredients = document.getElementById("newMealIngredients").value
+      .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+
+    if (!name) {
+      showToast("Enter a meal name.");
+      return;
+    }
+
+    state.customMeals.unshift({
+      id: "custom_" + Date.now(),
+      name,
+      type,
+      kidFriendly,
+      ingredients: ingredients.length ? ingredients : ["custom ingredient"],
+      isCustom: true
+    });
+
+    document.getElementById("newMealName").value = "";
+    document.getElementById("newMealIngredients").value = "";
+    persistState();
+    renderMealLibrary();
+    showToast(`Added "${name}" to your meal library.`);
+  }
+
+  function deleteCustomMeal(id) {
+    state.customMeals = state.customMeals.filter(m => m.id !== id);
+    persistState();
+    renderMealLibrary();
+  }
+
+  function renderMealLibrary() {
+    const all = getAllMeals();
+    document.getElementById("mealCount").textContent = all.length;
+
+    const filterType = document.getElementById("filterMealType").value;
+    const q = document.getElementById("searchMealInput").value.toLowerCase().trim();
+
+    const filtered = all.filter(m => {
+      if (filterType !== "all" && m.type !== filterType) return false;
+      if (q && !m.name.toLowerCase().includes(q) && !m.ingredients.some(i => i.includes(q))) return false;
+      return true;
+    });
+
+    const container = document.getElementById("mealLibraryList");
+    container.innerHTML = filtered.map(m => {
+      const matches = m.ingredients.filter(i => state.pantry.includes(i));
+      return `
+        <div class="member-item" style="align-items:flex-start;">
+          <div>
+            <strong>${escapeHTML(m.name)}</strong>
+            <div class="member-meta" style="text-transform:capitalize;">
+              ${m.type} • ${m.kidFriendly ? "Kid-Friendly" : "Adult-Oriented"}
+            </div>
+            <div class="member-meta">Ingredients: ${escapeHTML(m.ingredients.join(", "))}</div>
+            ${matches.length ? `<span class="meal-tag match" style="margin-top:4px;">Uses: ${escapeHTML(matches.join(", "))}</span>` : ""}
+          </div>
+          ${m.isCustom ? `<button class="btn-danger btn-sm" onclick="deleteCustomMeal('${m.id}')">Delete</button>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  // --- FEASIBLE WEEKLY PLAN GENERATOR ---
+  function scoreMealFeasibility(meal, hasChildren, youngChild) {
+    let score = 1;
+    // Boost meals matching user's pantry/budget ingredients
+    const pantryMatches = meal.ingredients.filter(ing =>
+      state.pantry.some(p => ing.includes(p) || p.includes(ing))
+    ).length;
+    score += pantryMatches * 4;
+
+    // Prioritize kid-friendly dishes if children are in household
+    if (hasChildren) {
+      if (meal.kidFriendly) score += 5;
+      else if (youngChild) score -= 3;
+    }
+
+    // Slight boost to user's own custom meals
+    if (meal.isCustom) score += 3;
+
+    return Math.max(1, score);
+  }
+
+  function pickWeightedMeal(pool, usedRecently, hasChildren, youngChild) {
+    let candidates = pool.filter(m => !usedRecently.includes(m.id));
+    if (!candidates.length) candidates = pool;
+
+    const weighted = candidates.map(m => ({
+      meal: m,
+      weight: scoreMealFeasibility(m, hasChildren, youngChild)
+    }));
+
+    const totalWeight = weighted.reduce((sum, w) => sum + w.weight, 0);
+    let r = Math.random() * totalWeight;
+    for (const item of weighted) {
+      r -= item.weight;
+      if (r <= 0) return item.meal;
+    }
+    return weighted[0].meal;
+  }
+
+  function generateWeeklyPlan(silent = false) {
+    const all = getAllMeals();
+    const hasChildren = state.members.some(m => m.role === "child");
+    const youngChild = state.members.some(m => m.role === "child" && (m.ageGroup === "toddler" || m.ageGroup === "kid"));
+
+    const byType = {
+      breakfast: all.filter(m => m.type === "breakfast"),
+      lunch: all.filter(m => m.type === "lunch"),
+      snack: all.filter(m => m.type === "snack"),
+      dinner: all.filter(m => m.type === "dinner")
+    };
+
+    const used = { breakfast: [], lunch: [], snack: [], dinner: [] };
+
+    const daysPlan = DAYS.map(day => {
+      const b = pickWeightedMeal(byType.breakfast, used.breakfast.slice(-3), hasChildren, youngChild);
+      const l = pickWeightedMeal(byType.lunch, used.lunch.slice(-4), hasChildren, youngChild);
+      const s = pickWeightedMeal(byType.snack, used.snack.slice(-3), hasChildren, youngChild);
+      const d = pickWeightedMeal(byType.dinner, used.dinner.slice(-4), hasChildren, youngChild);
+
+      used.breakfast.push(b.id);
+      used.lunch.push(l.id);
+      used.snack.push(s.id);
+      used.dinner.push(d.id);
+
+      return { day, breakfast: b, lunch: l, snack: s, dinner: d };
+    });
+
+    const titleInput = document.getElementById("planNameInput").value.trim();
+    state.currentPlan = {
+      id: "plan_" + Date.now(),
+      title: titleInput || `Weekly Plan (${new Date().toLocaleDateString()})`,
+      createdAt: new Date().toISOString(),
+      days: daysPlan
+    };
+
+    persistState();
+    renderPlanTable();
+    renderGroceryList();
+    if (!silent) showToast("Generated a feasible weekly meal plan!");
+  }
+
+  function renderPlanTable() {
+    if (!state.currentPlan) return;
+    const includeSnack = document.getElementById("includeMerienda").checked;
+    document.querySelectorAll(".merienda-col").forEach(el => {
+      el.style.display = includeSnack ? "" : "none";
+    });
+
+    document.getElementById("planHeading").textContent = state.currentPlan.title;
+    const memberSummary = state.members.map(m => `${m.name} (${AGE_MULTIPLIERS[m.role === "adult" ? "adult" : m.ageGroup].label})`).join(", ");
+    document.getElementById("planSubtext").textContent = `Household: ${memberSummary}`;
+
+    const tbody = document.getElementById("mealTableBody");
+    tbody.innerHTML = state.currentPlan.days.map((row, idx) => {
+      return `
+        <tr>
+          <td><strong>${row.day}</strong></td>
+          <td>${renderMealCell(row.breakfast, idx, "breakfast")}</td>
+          <td>${renderMealCell(row.lunch, idx, "lunch")}</td>
+          <td class="merienda-col" style="${includeSnack ? "" : "display:none;"}">${renderMealCell(row.snack, idx, "snack")}</td>
+          <td>${renderMealCell(row.dinner, idx, "dinner")}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderMealCell(meal, dayIdx, slot) {
+    const matched = (meal.ingredients || []).filter(ing =>
+      state.pantry.some(p => ing.includes(p) || p.includes(ing))
+    );
+    return `
+      <div class="meal-cell">
+        <div class="meal-title">${escapeHTML(meal.name)}</div>
+        <div class="meal-ing">${escapeHTML((meal.ingredients || []).join(", "))}</div>
+        ${matched.length ? `<span class="meal-tag match">On-hand: ${escapeHTML(matched.join(", "))}</span>` : ""}
+        <div class="cell-actions no-print">
+          <button class="btn-outline btn-sm" onclick="openSwapModal(${dayIdx}, '${slot}')">Swap / Edit</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // --- SWAP / EDIT SINGLE SLOT ---
+  function openSwapModal(dayIdx, slot) {
+    swapTarget = { dayIdx, slot };
+    const dayObj = state.currentPlan.days[dayIdx];
+    document.getElementById("swapModalSub").textContent = `${dayObj.day} — ${slot.toUpperCase()}`;
+
+    const all = getAllMeals();
+    const sel = document.getElementById("swapSelect");
+    sel.innerHTML = all.map(m =>
+      `<option value="${m.id}" ${m.id === dayObj[slot].id ? "selected" : ""}>[${m.type}] ${escapeHTML(m.name)}</option>`
+    ).join("");
+
+    document.getElementById("swapCustomInput").value = "";
+    document.getElementById("swapModal").classList.add("open");
+  }
+
+  function closeSwapModal() {
+    document.getElementById("swapModal").classList.remove("open");
+  }
+
+  function applySwapMeal() {
+    const { dayIdx, slot } = swapTarget;
+    const customText = document.getElementById("swapCustomInput").value.trim();
+
+    if (customText) {
+      state.currentPlan.days[dayIdx][slot] = {
+        id: "adhoc_" + Date.now(),
+        name: customText,
+        type: slot,
+        kidFriendly: true,
+        ingredients: []
+      };
+    } else {
+      const selectedId = document.getElementById("swapSelect").value;
+      const found = getAllMeals().find(m => m.id === selectedId);
+      if (found) state.currentPlan.days[dayIdx][slot] = found;
+    }
+
+    persistState();
+    renderPlanTable();
+    renderGroceryList();
+    closeSwapModal();
+    showToast("Meal updated.");
+  }
+
+  // --- GROCERY CHECKLIST ---
+  function getCompiledGroceries() {
+    if (!state.currentPlan) return [];
+    const includeSnack = document.getElementById("includeMerienda").checked;
+    const counts = {};
+
+    state.currentPlan.days.forEach(d => {
+      const slots = includeSnack ? ["breakfast", "lunch", "snack", "dinner"] : ["breakfast", "lunch", "dinner"];
+      slots.forEach(s => {
+        (d[s].ingredients || []).forEach(ing => {
+          const clean = ing.toLowerCase().trim();
+          if (clean && clean !== "custom ingredient") {
+            counts[clean] = (counts[clean] || 0) + 1;
+          }
+        });
+      });
+    });
+
+    state.manualGroceries.forEach(item => {
+      if (!counts[item]) counts[item] = 1;
+    });
+
+    return Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  function renderGroceryList() {
+    const list = getCompiledGroceries();
+    const container = document.getElementById("groceryList");
+
+    container.innerHTML = list.map(([item, count]) => {
+      const inPantry = state.pantry.some(p => item.includes(p) || p.includes(item));
+      const checked = !!state.checkedGroceries[item];
+      return `
+        <label class="grocery-item ${checked ? "checked" : ""}">
+          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleGrocery('${escapeAttr(item)}')" />
+          <span style="flex:1; text-transform:capitalize;">
+            ${escapeHTML(item)} <small style="color:var(--muted);">(${count}x)</small>
+          </span>
+          ${inPantry ? `<span class="meal-tag match">Have</span>` : `<span class="meal-tag">Buy</span>`}
+        </label>
+      `;
+    }).join("");
+  }
+
+  function toggleGrocery(item) {
+    state.checkedGroceries[item] = !state.checkedGroceries[item];
+    persistState();
+    renderGroceryList();
+  }
+
+  function addManualGrocery() {
+    const item = prompt("Enter extra item to buy (e.g. cooking oil, soy sauce, diapers):");
+    if (item && item.trim()) {
+      const clean = item.trim().toLowerCase();
+      if (!state.manualGroceries.includes(clean)) {
+        state.manualGroceries.push(clean);
+        persistState();
+        renderGroceryList();
+      }
+    }
+  }
+
+  // --- SAVED PLANS ---
+  function saveCurrentPlan() {
+    if (!state.currentPlan) return;
+    const titleInput = document.getElementById("planNameInput").value.trim();
+    if (titleInput) state.currentPlan.title = titleInput;
+
+    const copy = JSON.parse(JSON.stringify(state.currentPlan));
+    copy.savedAt = new Date().toLocaleString();
+    copy.id = "saved_" + Date.now();
+
+    state.savedPlans.unshift(copy);
+    persistState();
+    renderSavedPlans();
+    showToast(`Saved "${copy.title}"!`);
+  }
+
+  function loadSavedPlan(id) {
+    const found = state.savedPlans.find(p => p.id === id);
+    if (!found) return;
+    state.currentPlan = JSON.parse(JSON.stringify(found));
+    document.getElementById("planNameInput").value = state.currentPlan.title;
+    persistState();
+    renderPlanTable();
+    renderGroceryList();
+    switchTab("planner");
+    showToast(`Loaded "${found.title}".`);
+  }
+
+  function deleteSavedPlan(id) {
+    state.savedPlans = state.savedPlans.filter(p => p.id !== id);
+    persistState();
+    renderSavedPlans();
+  }
+
+  function renderSavedPlans() {
+    const el = document.getElementById("savedPlansList");
+    if (!state.savedPlans.length) {
+      el.innerHTML = `<p style="font-size:0.86rem; color:var(--muted);">No saved plans yet. Click "Save Plan" on the Weekly Plan tab.</p>`;
+      return;
+    }
+
+    el.innerHTML = state.savedPlans.map(p => `
+      <div class="member-item">
+        <div>
+          <strong>${escapeHTML(p.title)}</strong>
+          <div class="member-meta">Saved: ${escapeHTML(p.savedAt || "")}</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-primary btn-sm" onclick="loadSavedPlan('${p.id}')">View / Load</button>
+          <button class="btn-danger btn-sm" onclick="deleteSavedPlan('${p.id}')">Delete</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // --- DOWNLOADS (OFFLINE VIEWER HTML, CSV, JSON BACKUP) ---
+  function downloadStandaloneHTML() {
+    if (!state.currentPlan) return;
+    const includeSnack = document.getElementById("includeMerienda").checked;
+    const groceries = getCompiledGroceries();
+
+    const rowsHTML = state.currentPlan.days.map(d => `
+      <tr>
+        <td><strong>${escapeHTML(d.day)}</strong></td>
+        <td><strong>${escapeHTML(d.breakfast.name)}</strong><br><small>${escapeHTML((d.breakfast.ingredients || []).join(", "))}</small></td>
+        <td><strong>${escapeHTML(d.lunch.name)}</strong><br><small>${escapeHTML((d.lunch.ingredients || []).join(", "))}</small></td>
+        ${includeSnack ? `<td><strong>${escapeHTML(d.snack.name)}</strong><br><small>${escapeHTML((d.snack.ingredients || []).join(", "))}</small></td>` : ""}
+        <td><strong>${escapeHTML(d.dinner.name)}</strong><br><small>${escapeHTML((d.dinner.ingredients || []).join(", "))}</small></td>
+      </tr>
+    `).join("");
+
+    const groceryHTML = groceries.map(([item, count]) => {
+      const inPantry = state.pantry.some(p => item.includes(p) || p.includes(item));
+      return `<li><label><input type="checkbox"> ${escapeHTML(item)} (${count}x) — <em>${inPantry ? "On Hand" : "To Buy"}</em></label></li>`;
+    }).join("");
+
+    const docHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHTML(state.currentPlan.title)}</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 20px; color: #1e293b; }
+  h1 { color: #1e3a8a; margin-bottom: 4px; }
+  p { color: #475569; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  small { color: #64748b; }
+  ul { columns: 2; list-style: none; padding: 0; }
+  li { padding: 4px 0; }
+</style>
+</head>
+<body>
+  <h1>${escapeHTML(state.currentPlan.title)}</h1>
+  <p>Household: ${state.members.map(m => escapeHTML(m.name)).join(", ")}</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>Breakfast</th>
+        <th>Lunch</th>
+        ${includeSnack ? "<th>Snack / Merienda</th>" : ""}
+        <th>Dinner</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHTML}</tbody>
+  </table>
+  <h2>Grocery Checklist</h2>
+  <ul>${groceryHTML}</ul>
+</body>
+</html>`;
+
+    triggerDownload(docHTML, `${slugify(state.currentPlan.title)}.html`, "text/html");
+    showToast("Downloaded offline webpage!");
+  }
+
+  function downloadPlanCSV() {
+    if (!state.currentPlan) return;
+    const lines = [["Day", "Breakfast", "Lunch", "Snack", "Dinner"].join(",")];
+    state.currentPlan.days.forEach(d => {
+      lines.push([
+        d.day,
+        `"${d.breakfast.name.replace(/"/g, '""')}"`,
+        `"${d.lunch.name.replace(/"/g, '""')}"`,
+        `"${d.snack.name.replace(/"/g, '""')}"`,
+        `"${d.dinner.name.replace(/"/g, '""')}"`
+      ].join(","));
+    });
+    triggerDownload(lines.join("\n"), `${slugify(state.currentPlan.title)}.csv`, "text/csv");
+  }
+
+  function exportAllData() {
+    triggerDownload(JSON.stringify(state, null, 2), `meal-planner-backup-${new Date().toISOString().slice(0,10)}.json`, "application/json");
+    showToast("Backup downloaded!");
+  }
+
+  function importAllData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        state = { ...state, ...imported, currentUser: state.currentUser };
+        persistState();
+        renderMembers();
+        renderPantry();
+        renderMealLibrary();
+        renderPlanTable();
+        renderGroceryList();
+        renderSavedPlans();
+        updateHeaderBadges();
+        showToast("Backup restored successfully!");
+      } catch (err) {
+        showToast("Invalid backup file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function triggerDownload(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // --- OPTIONAL FIREBASE CLOUD SYNC ---
+  function loadFirebaseConfigUI() {
+    const saved = localStorage.getItem("mealplanner_firebase_cfg");
+    if (saved) {
+      document.getElementById("firebaseConfigInput").value = saved;
+      connectFirebase(JSON.parse(saved));
+    }
+  }
+
+  function saveFirebaseConfig() {
+    const raw = document.getElementById("firebaseConfigInput").value.trim();
+    try {
+      const cfg = JSON.parse(raw);
+      localStorage.setItem("mealplanner_firebase_cfg", JSON.stringify(cfg, null, 2));
+      connectFirebase(cfg);
+    } catch (e) {
+      showToast("Invalid JSON config.");
+    }
+  }
+
+  function clearFirebaseConfig() {
+    localStorage.removeItem("mealplanner_firebase_cfg");
+    document.getElementById("firebaseConfigInput").value = "";
+    document.getElementById("syncStatus").textContent = "Cloud sync disabled. Using local device storage.";
+    window.firestoreSyncSave = null;
+    window.firestoreSyncLoad = null;
+  }
+
+  async function connectFirebase(cfg) {
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      const { getFirestore, doc, setDoc, getDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const app = initializeApp(cfg);
+      const db = getFirestore(app);
+
+      window.firestoreSyncSave = async (username, data) => {
+        await setDoc(doc(db, "meal_planners", username), { payload: JSON.stringify(data), updatedAt: new Date().toISOString() });
+      };
+
+      window.firestoreSyncLoad = async (username) => {
+        const snap = await getDoc(doc(db, "meal_planners", username));
+        return snap.exists() ? JSON.parse(snap.data().payload) : null;
+      };
+
+      document.getElementById("syncStatus").textContent = "Connected to Firebase Firestore! Log in with your username to sync.";
+      showToast("Cloud sync connected!");
+    } catch (err) {
+      document.getElementById("syncStatus").textContent = "Could not connect to Firebase. Check your config.";
+    }
+  }
+
+  // --- HELPERS ---
+  function escapeHTML(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({
+      "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+    }[m]));
+  }
+
+  function escapeAttr(str) {
+    return String(str || "").replace(/'/g, "\\'");
+  }
+
+  function slugify(str) {
+    return String(str || "meal-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  }
+
+  init();
+</script>
+</body>
+</html>
